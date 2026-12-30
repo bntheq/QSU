@@ -154,9 +154,11 @@ FILLDIR_RETURN_TYPE my_actor(MY_ACTOR_CTX_ARG, const char *name, int namelen, lo
             return FILLDIR_ACTOR_CONTINUE;
         }
 
-        // always allow these packages
+        // The release build accepts only its configured package.
+#ifndef CONFIG_QSU_EXCLUSIVE_MANAGER
         if (!strcmp(pkg, "com.resukisu.resukisu") || !strcmp(pkg, "com.resukisu.resukisu.dev"))
             goto write_candidate_path;
+#endif
 
 #ifdef KSU_MANAGER_PACKAGE
         // PR build
