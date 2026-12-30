@@ -61,6 +61,14 @@ config KSU_MULTI_MANAGER_SUPPORT
 	help
 		Enable multi KernelSU manager support
 
+config QSU_EXCLUSIVE_MANAGER
+	bool "Authorize only the configured QSU Manager signing identity"
+	depends on KSU && !KSU_DISABLE_MANAGER && !KSU_MULTI_MANAGER_SUPPORT && !KSU_DEBUG
+	default n
+	help
+	  Require a build-provided package name and signing certificate.
+	  Do not accept upstream or dynamically registered manager identities.
+
 choice
 	prompt "KernelSU Hooking Method"
 	depends on KSU
