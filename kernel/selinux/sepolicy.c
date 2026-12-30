@@ -709,6 +709,12 @@ static bool add_genfscon(struct policydb *db, const char *fs_name, const char *p
 #define ksu_kvrealloc(p, new_size, old_size) ksu_compat_kvrealloc(p, old_size, new_size, GFP_KERNEL)
 #endif
 
+#ifdef KSU_COMPAT_FLAT_TYPE_VAL_ARRAY
+#define QSU_TYPE_VALUE_MEMBER type_val_to_struct_array
+#else
+#define QSU_TYPE_VALUE_MEMBER type_val_to_struct
+#endif
+
 static bool add_type(struct policydb *db, const char *type_name, bool attr)
 {
 #ifdef KSU_SUPPORT_ADD_TYPE
@@ -751,7 +757,7 @@ static bool add_type(struct policydb *db, const char *type_name, bool attr)
     }
 
     struct type_datum **new_type_val_to_struct = ksu_kvrealloc(
-        db->type_val_to_struct, sizeof(*db->type_val_to_struct) * value, sizeof(*db->type_val_to_struct) * (value - 1));
+        db->QSU_TYPE_VALUE_MEMBER, sizeof(*db->QSU_TYPE_VALUE_MEMBER) * value, sizeof(*db->QSU_TYPE_VALUE_MEMBER) * (value - 1));
 
     if (!new_type_val_to_struct) {
         pr_err("add_type: alloc type_val_to_struct failed\n");
@@ -769,8 +775,8 @@ static bool add_type(struct policydb *db, const char *type_name, bool attr)
     ebitmap_init(&db->type_attr_map_array[value - 1]);
     ebitmap_set_bit(&db->type_attr_map_array[value - 1], value - 1, 1);
 
-    db->type_val_to_struct = new_type_val_to_struct;
-    db->type_val_to_struct[value - 1] = type;
+    db->QSU_TYPE_VALUE_MEMBER = new_type_val_to_struct;
+    db->QSU_TYPE_VALUE_MEMBER[value - 1] = type;
 
     db->sym_val_to_name[SYM_TYPES] = new_val_to_name_types;
     db->sym_val_to_name[SYM_TYPES][value - 1] = key;
