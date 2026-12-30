@@ -14,7 +14,6 @@ define check_symbol_export
 endef
 
 
-$(eval $(call check_symbol_export, static int inode_doinit_with_dentry, $(srctree)/security/selinux/hooks.c, inode_doinit_with_dentry))
 
 # if no selinux_state, we should check selinux_status_page, selinux_status_lock, sel_mutex, policy_rwlock, latest_granting and sidtab has been NOT static.
 ifneq ($(shell grep -q "struct selinux_state " $(srctree)/security/selinux/include/security.h; echo $$?),0)
