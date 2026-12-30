@@ -33,6 +33,14 @@ struct sdesc {
     char ctx[];
 };
 
+#ifdef CONFIG_QSU_EXCLUSIVE_MANAGER
+#if !defined(EXPECTED_SIZE) || !defined(EXPECTED_HASH) || !defined(KSU_MANAGER_PACKAGE)
+#error "QSU exclusive manager requires package name and signing certificate"
+#endif
+static apk_sign_key_t apk_sign_keys[] = {
+    { EXPECTED_SIZE, EXPECTED_HASH },
+};
+#else
 static apk_sign_key_t apk_sign_keys[] = {
     { EXPECTED_SIZE_BAKASU, EXPECTED_HASH_BAKASU }, /* Baka-SU/BakaSU */
 #ifdef EXPECTED_PR_BUILD_SIZE
@@ -46,6 +54,7 @@ static apk_sign_key_t apk_sign_keys[] = {
 #endif
 #endif
 };
+#endif
 
 static struct sdesc *init_sdesc(struct crypto_shash *alg)
 {
