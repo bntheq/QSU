@@ -217,6 +217,12 @@ $(info -- $(REPO_NAME)/compat: found modern selinux policydb)
 ccflags-y += -DKSU_COMPAT_HAS_MODERN_POLICYDB
 endif
 
+# Some legacy Android kernels backport flat arrays without renaming this member.
+ifeq ($(shell grep -Eq 'struct type_datum[[:space:]]+\*\*type_val_to_struct_array;' $(srctree)/security/selinux/ss/policydb.h && echo y),y)
+$(info -- $(REPO_NAME)/compat: flat type_val_to_struct_array member found)
+ccflags-y += -DKSU_COMPAT_FLAT_TYPE_VAL_ARRAY
+endif
+
 ifeq ($(shell grep -q "struct sidtab .sidtab" $(srctree)/security/selinux/ss/services.h; echo $$?),0)
 $(info -- $(REPO_NAME)/compat: found sidtab as reference)
 ccflags-y += -DKSU_COMPAT_SIDTAB_AS_REFERENCE
