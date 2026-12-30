@@ -181,7 +181,7 @@ pub fn run_stage(stage: &str, wait: ScriptWait) {
         return;
     }
 
-    if is_safe_mode() {
+    if is_safe_mode() || qsu_guard::current_recovery(Path::new(defs::WORKING_DIR)) {
         warn!("safe mode, skip {stage} scripts");
         return;
     }
@@ -229,9 +229,6 @@ pub fn on_boot_completed() {
         return;
     }
 
-    if let Err(e) = qsu_guard::complete(Path::new(defs::WORKING_DIR)) {
-        warn!("QSU boot marker: {e}");
-    }
     ksucalls::report_boot_complete();
     info!("on_boot_completed triggered!");
 
@@ -239,9 +236,16 @@ pub fn on_boot_completed() {
 
     run_stage("boot-completed", ScriptWait::NoWait);
     // Load susfs boot-completed
-    if !is_safe_mode() {
+    if !is_safe_mode() && !qsu_guard::current_recovery(Path::new(defs::WORKING_DIR)) {
         crate::android::susfs::init_event::on_boot_completed();
+        if let Err(e) = qsu_guard::snapshot(Path::new(defs::WORKING_DIR)) {
+            warn!("QSU profile backup skipped: {e}");
+        }
     }
+    if let Err(e) = qsu_guard::complete(Path::new(defs::WORKING_DIR)) {
+        warn!("QSU boot marker: {e}");
+    }
+
 }
 
 fn catch_bootlog(logname: &str, command: &[&str]) -> Result<()> {

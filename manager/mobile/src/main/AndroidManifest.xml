@@ -16,6 +16,7 @@
         android:name="org.bakasu.bakasu.KernelSUApplication"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher">
+        <activity android:name="org.bakasu.bakasu.QsuHealth" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity
             android:name="org.bakasu.bakasu.ui.MainActivity"
             android:exported="true"
@@ -24,6 +25,7 @@
             android:documentLaunchMode="intoExisting"
             android:autoRemoveFromRecents="true"
             android:theme="@style/Theme.KernelSU.Starting">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/qsu_shortcuts" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
