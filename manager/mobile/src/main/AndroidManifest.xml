@@ -12,6 +12,7 @@
         tools:node="remove" />
 
     <application
+        android:label="QSU Manager" tools:replace="android:label"
         android:name="org.bakasu.bakasu.KernelSUApplication"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher">

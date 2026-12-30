@@ -36,6 +36,9 @@ fn request_fastbootd_reboot() -> bool {
     true
 }
 
+#[path = "qsu_guard.rs"]
+mod qsu_guard;
+
 pub fn on_post_fs_data() -> Result<()> {
     if let Err(e) = ksucalls::ensure_uapi_version_matched() {
         error!("{e:#}, skip on_post_fs_data");
@@ -63,7 +66,10 @@ pub fn on_post_fs_data() -> Result<()> {
         return Ok(());
     }
 
-    let safe_mode = crate::android::utils::is_safe_mode();
+    let recovery = std::fs::read_to_string("/proc/sys/kernel/random/boot_id")
+        .and_then(|id| qsu_guard::begin(Path::new(defs::WORKING_DIR), id.trim()))
+        .unwrap_or_else(|e| { warn!("QSU boot tracking unavailable: {e}"); false });
+    let safe_mode = recovery || crate::android::utils::is_safe_mode();
     let wait = ScriptWait::Until(Instant::now() + defs::BOOT_STAGE_TIMEOUT);
 
     if safe_mode {
@@ -223,6 +229,9 @@ pub fn on_boot_completed() {
         return;
     }
 
+    if let Err(e) = qsu_guard::complete(Path::new(defs::WORKING_DIR)) {
+        warn!("QSU boot marker: {e}");
+    }
     ksucalls::report_boot_complete();
     info!("on_boot_completed triggered!");
 
