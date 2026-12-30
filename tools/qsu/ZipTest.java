@@ -12,6 +12,8 @@ class ZipTest{
  }
  public static void main(String[] args)throws Exception{
    if(!scan("service.sh").contains("service.sh"))throw new AssertionError();
-   for(String name:new String[]{"../test","/test","a/../b"})try{scan(name);throw new AssertionError();}catch(IOException expected){}
+   if(!scan("zygisk/x86.so").contains("ARM64"))throw new AssertionError();
+   if(scan("zygisk/arm64-v8a.so").contains("ARM64"))throw new AssertionError();
+   for(String name:new String[]{"../test","/test","a/../b","a/./b","a//b","C:/file","a\\b"})try{scan(name);throw new AssertionError();}catch(IOException expected){}
  }
 }
