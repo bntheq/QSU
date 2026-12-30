@@ -576,8 +576,8 @@ void ksu_load_allow_list_sync(void *unused)
     loff_t off = 0;
     ssize_t ret = 0;
     struct file *fp = NULL;
-    u32 magic;
-    u32 version;
+    u32 magic = 0;
+    u32 version = 0;
     size_t app_profile_size;
     const struct cred *saved = override_creds(ksu_cred);
 
@@ -611,7 +611,7 @@ void ksu_load_allow_list_sync(void *unused)
     app_profile_size = version < KSU_APP_PROFILE_VER ? kAppProfileSizePreV4 : sizeof(struct app_profile);
 
     while (true) {
-        struct app_profile profile;
+        struct app_profile profile = {0};
 
         ret = ksu_kernel_read_compat(fp, &profile, app_profile_size, &off);
 
@@ -621,10 +621,20 @@ void ksu_load_allow_list_sync(void *unused)
             break;
         }
 
+        if (strnlen(profile.key, sizeof(profile.key)) >= sizeof(profile.key)) {
+            pr_err("QSU: invalid stored profile key\n");
+            continue;
+        }
+
         migrate_profile(version, &profile);
 
+        if (ksu_set_app_profile(&profile)) {
+            pr_err("QSU: rejected invalid stored profile\n");
+            continue;
+        }
+
         pr_info("load_allow_uid, name: %s, uid: %d, allow: %d\n", profile.key, profile.curr_uid, profile.allow_su);
-        ksu_set_app_profile(&profile);
+
     }
     filp_close(fp, 0);
     revert_creds(saved);
